@@ -46,7 +46,10 @@
   :bind (("C-c l l" . eglot)
          ("C-c l a" . eglot-code-actions)
          ("C-c l r" . eglot-rename)
-         ("C-c l f" . eglot-format)))
+         ("C-c l f" . eglot-format))
+  :config
+  (add-to-list 'eglot-server-programs
+               `((python-mode python-ts-mode) . ("pyright-langserver" "--stdio"))))
 
 (use-package savehist
   :init (savehist-mode))
