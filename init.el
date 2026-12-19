@@ -41,13 +41,20 @@
          ("C-x O"     . previous-window-any-frame)
          ("C-x C-b"   . ibuffer)
          ("C-z"       . undo-only))
-  :custom (completions-detailed t))
+  :custom
+  (completions-detailed t)
+  (completion-styles    '(basic flex)))
 
 (use-package eglot
   :bind (("C-c l l" . eglot)
          ("C-c l a" . eglot-code-actions)
          ("C-c l r" . eglot-rename)
          ("C-c l f" . eglot-format)))
+
+;; The global limit of 3 lines would hide most of the candidates.
+(use-package icomplete
+  :init (fido-vertical-mode)
+  :hook (icomplete-minibuffer-setup . (lambda () (setq-local max-mini-window-height 11))))
 
 (use-package savehist
   :init (savehist-mode))
@@ -59,6 +66,10 @@
   :custom
   (treesit-auto-install-grammar 'ask)
   (treesit-enabled-modes        t))
+
+(use-package which-func
+  :custom (which-func-display 'header)
+  :config (which-function-mode))
 
 (use-package which-key
   :config (which-key-mode))
@@ -80,11 +91,6 @@
   :hook (completion-list-mode . consult-preview-at-point-mode)
   :custom (consult-find-args "find . -not ( -wholename */.* -prune -o -name node_modules -prune )"))
 
-(use-package orderless
-  :ensure t
-  :custom ((completion-styles             '(orderless basic))
-           (completion-category-overrides '((file (styles basic partial-completion))))))
-
 (use-package expand-region
   :ensure t
   :bind ("C-c w" . er/expand-region))
@@ -99,16 +105,8 @@
          ("C-c k" . mc/mark-previous-like-this)
          ("C-c n" . mc/mark-all-like-this)))
 
-(use-package vertico
-  :ensure t
-  :init (vertico-mode))
-
 (use-package corfu
   :ensure t
   :init (global-corfu-mode))
-
-(use-package breadcrumb
-  :ensure t
-  :config (breadcrumb-mode))
 
 ;;; init.el ends here
