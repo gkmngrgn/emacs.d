@@ -99,6 +99,9 @@
   :ensure t
   :hook (after-save . magit-after-save-refresh-status))
 
+(use-package markdown-mode
+  :ensure t)
+
 (use-package multiple-cursors
   :ensure t
   :bind (("C-c j" . mc/mark-next-like-this)
