@@ -54,11 +54,14 @@
       read-process-output-max         (* 1024 1024)  ;; 1mb
 
       ;; BACKUP
-      backup-directory-alist         `((".*" . ,temporary-file-directory))
-      auto-save-file-name-transforms `((".*" ,temporary-file-directory t))
+      backup-directory-alist         `((".*" . ,(expand-file-name "backups/" user-emacs-directory)))
+      auto-save-file-name-transforms `((".*" ,(expand-file-name "backups/" user-emacs-directory) t))
       default-directory              "~/"
       create-lockfiles               nil
       custom-file                    (expand-file-name "custom.el" user-emacs-directory))
+
+;; Emacs does not create the auto-save directory itself.
+(make-directory (expand-file-name "backups/" user-emacs-directory) t)
 
 ;; Show the size of the selection in the mode line.
 (add-to-list 'mode-line-misc-info
