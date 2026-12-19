@@ -19,7 +19,6 @@
 (electric-pair-mode      1)
 (delete-selection-mode   1)
 (temp-buffer-resize-mode t)
-(mouse-wheel-mode        1)
 (xterm-mouse-mode        1)
 
 ;; CUSTOMISATIONS
@@ -38,13 +37,11 @@
       warning-minimum-level           :error
 
       ;; MODE LINE
-      line-number-mode                t
       column-number-mode              t
       mode-line-collapse-minor-modes  t
       isearch-lazy-count              t
 
       ;; SCROLLING
-      scroll-margin                   0
       scroll-conservatively           100000
       scroll-preserve-screen-position 1
       auto-window-vscroll             nil

@@ -24,8 +24,6 @@ dosh setup   # replace config files.
 dosh install # install packages.
 ```
 
-## COPY & PASTE PROBLEM
+## COPY & PASTE
 
-With [wezterm](https://wezfurlong.org/wezterm/), I don't have any problem with copy & paste. But if you are using other terminal emulator, you may have some problem with copy & paste. For Linux and WSL2, install `xsel` and after you select your text, type `M-|`, then run the command `xsel -bi`.
-
-For MacOS, you can use `pbcopy`.
+Copy & paste in the terminal uses OSC 52, so your terminal emulator must support it.
