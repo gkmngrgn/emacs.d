@@ -1,6 +1,6 @@
 # GOEDEV's EMACS CONFIG
 
-My accessibility-first, terminal-focused vanilla Emacs configuration. The minimum supported Emacs version is **29**.
+My accessibility-first, terminal-focused vanilla Emacs configuration. The minimum supported Emacs version is **31**.
 
 Please **do not open** a pull-request for this repository. You can configure your editor from scratch like me, or start with a pre-configured Emacs distro if you're new:
 

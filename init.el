@@ -37,12 +37,13 @@
          (text-mode   . visual-line-mode)
          (prog-mode   . hs-minor-mode))
   :bind (("C-c SPC"   . comment-line)
+         ("C-c o"     . maximize-window)
          ("C-x O"     . previous-window-any-frame)
          ("C-x C-b"   . ibuffer)
-         ("C-z"       . undo-only)))
+         ("C-z"       . undo-only))
+  :custom (completions-detailed t))
 
 (use-package eglot
-  :ensure t
   :bind (("C-c l l" . eglot)
          ("C-c l a" . eglot-code-actions)
          ("C-c l r" . eglot-rename)
@@ -53,6 +54,14 @@
 
 (use-package org
   :hook (org-mode . org-indent-mode))
+
+(use-package treesit
+  :custom
+  (treesit-auto-install-grammar 'ask)
+  (treesit-enabled-modes        t))
+
+(use-package which-key
+  :config (which-key-mode))
 
 ;; EXTERNAL PACKAGES
 (use-package consult
@@ -71,19 +80,10 @@
   :hook (completion-list-mode . consult-preview-at-point-mode)
   :custom (consult-find-args "find . -not ( -wholename */.* -prune -o -name node_modules -prune )"))
 
-(use-package marginalia
-  :ensure t
-  :config (marginalia-mode))
-
 (use-package orderless
   :ensure t
   :custom ((completion-styles             '(orderless basic))
            (completion-category-overrides '((file (styles basic partial-completion))))))
-
-(use-package doom-modeline
-  :ensure t
-  :hook (after-init . doom-modeline-mode)
-  :custom (doom-modeline-icon nil))
 
 (use-package expand-region
   :ensure t
@@ -99,11 +99,6 @@
          ("C-c k" . mc/mark-previous-like-this)
          ("C-c n" . mc/mark-all-like-this)))
 
-(use-package treesit-auto
-  :ensure t
-  :custom (treesit-auto-install 'prompt)
-  :config (global-treesit-auto-mode))
-
 (use-package vertico
   :ensure t
   :init (vertico-mode))
@@ -112,22 +107,8 @@
   :ensure t
   :init (global-corfu-mode))
 
-;; Emacs 31 draws corfu popups in the TTY itself.
-(use-package corfu-terminal
-  :ensure t
-  :unless (or (display-graphic-p) (featurep 'tty-child-frames))
-  :config (corfu-terminal-mode +1))
-
-(use-package golden-ratio
-  :ensure t
-  :bind ("C-c o" . golden-ratio))
-
 (use-package breadcrumb
   :ensure t
   :config (breadcrumb-mode))
-
-(use-package which-key
-  :ensure t
-  :config (which-key-mode))
 
 ;;; init.el ends here

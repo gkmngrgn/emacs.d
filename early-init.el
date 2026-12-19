@@ -40,6 +40,8 @@
       ;; MODE LINE
       line-number-mode                t
       column-number-mode              t
+      mode-line-collapse-minor-modes  t
+      isearch-lazy-count              t
 
       ;; SCROLLING
       scroll-margin                   0
@@ -60,6 +62,14 @@
       default-directory              "~/"
       create-lockfiles               nil
       custom-file                    (expand-file-name "custom.el" user-emacs-directory))
+
+;; Show the size of the selection in the mode line.
+(add-to-list 'mode-line-misc-info
+             '(:eval (when (use-region-p)
+                       (format " %dL %dC"
+                               (count-lines (region-beginning) (region-end))
+                               (- (region-end) (region-beginning)))))
+             t)
 
 ;; WSL has no OSC 52 paste, read the Windows clipboard directly.
 (when (and (not (display-graphic-p))
