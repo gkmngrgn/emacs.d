@@ -19,7 +19,6 @@
 (electric-pair-mode      1)
 (delete-selection-mode   1)
 (temp-buffer-resize-mode t)
-(mouse-wheel-mode        1)
 (xterm-mouse-mode        1)
 
 ;; CUSTOMISATIONS
@@ -38,11 +37,11 @@
       warning-minimum-level           :error
 
       ;; MODE LINE
-      line-number-mode                t
       column-number-mode              t
+      mode-line-collapse-minor-modes  t
+      isearch-lazy-count              t
 
       ;; SCROLLING
-      scroll-margin                   0
       scroll-conservatively           100000
       scroll-preserve-screen-position 1
       auto-window-vscroll             nil
@@ -55,11 +54,22 @@
       read-process-output-max         (* 1024 1024)  ;; 1mb
 
       ;; BACKUP
-      backup-directory-alist         `((".*" . ,temporary-file-directory))
-      auto-save-file-name-transforms `((".*" ,temporary-file-directory t))
+      backup-directory-alist         `((".*" . ,(expand-file-name "backups/" user-emacs-directory)))
+      auto-save-file-name-transforms `((".*" ,(expand-file-name "backups/" user-emacs-directory) t))
       default-directory              "~/"
       create-lockfiles               nil
       custom-file                    (expand-file-name "custom.el" user-emacs-directory))
+
+;; Emacs does not create the auto-save directory itself.
+(make-directory (expand-file-name "backups/" user-emacs-directory) t)
+
+;; Show the size of the selection in the mode line.
+(add-to-list 'mode-line-misc-info
+             '(:eval (when (use-region-p)
+                       (format " %dL %dC"
+                               (count-lines (region-beginning) (region-end))
+                               (- (region-end) (region-beginning)))))
+             t)
 
 ;; WSL has no OSC 52 paste, read the Windows clipboard directly.
 (when (and (not (display-graphic-p))
