@@ -91,7 +91,6 @@
          ("M-s S"   . consult-line-multi)
          ("M-s r"   . consult-ripgrep)
          ("M-y"     . consult-yank-pop))
-  :hook (completion-list-mode . consult-preview-at-point-mode)
   :custom (consult-find-args "find . -not ( -wholename */.* -prune -o -name node_modules -prune )"))
 
 (use-package expand-region
