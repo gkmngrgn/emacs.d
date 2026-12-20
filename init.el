@@ -31,6 +31,20 @@
   (set-face-attribute 'default     nil :family "JetBrains Mono" :height 150)
   (set-face-attribute 'fixed-pitch nil :family "JetBrains Mono" :height 150))
 
+;; KEY TRANSLATIONS
+;; M-[ and M-] act as M-{ and M-}, so major modes keep their own paragraph commands.
+(define-key key-translation-map (kbd "M-]") (kbd "M-}"))
+(when (display-graphic-p)
+  (define-key key-translation-map (kbd "M-[") (kbd "M-{")))
+
+;; In a terminal, arrows and pastes also start with "ESC [": it is M-[ only if nothing follows.
+(add-hook 'tty-setup-hook
+          (lambda ()
+            (define-key input-decode-map "\e["
+                        `(menu-item "" ,(lookup-key input-decode-map "\e[")
+                                    :filter ,(lambda (map)
+                                               (if (sit-for 0.05) (kbd "M-{") map))))))
+
 ;; INTERNAL PACKAGES
 (use-package emacs
   :hook ((before-save . delete-trailing-whitespace)
