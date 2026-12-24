@@ -80,6 +80,12 @@
               mode-line-modified    '(:eval (cond (buffer-read-only    (propertize "RO " 'face 'warning))
                                                   ((buffer-modified-p) (propertize "* "  'face 'error)))))
 
+;; Move the encoding to the right edge.
+(setq-default mode-line-format
+              (append (seq-difference (default-value 'mode-line-format)
+                                      '(mode-line-mule-info mode-line-end-spaces))
+                      '(mode-line-format-right-align mode-line-mule-info mode-line-end-spaces)))
+
 ;; Show the size of the selection in the mode line.
 (add-to-list 'mode-line-misc-info
              '(:eval (when (use-region-p)
