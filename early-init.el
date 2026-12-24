@@ -38,7 +38,7 @@
 
       ;; MODE LINE
       column-number-mode              t
-      mode-line-collapse-minor-modes  t
+      mode-line-collapse-minor-modes  '(not flymake-mode multiple-cursors-mode defining-kbd-macro)
       isearch-lazy-count              t
 
       ;; SCROLLING
@@ -62,6 +62,23 @@
 
 ;; Emacs does not create the auto-save directory itself.
 (make-directory (expand-file-name "backups/" user-emacs-directory) t)
+
+;; A terminal fills the mode line with dashes: let its background do that.
+;; Mark only modified or read-only buffers, in color.
+(setq-default mode-line-front-space " "
+              mode-line-end-spaces  ""
+              mode-line-remote      '(:eval (when (file-remote-p default-directory) "@ "))
+              mode-line-frame-identification ""
+              ;; Name the encoding (UTF-8), and the line ending only if it is not LF.
+              mode-line-mule-info
+              '((current-input-method ("" current-input-method-title " "))
+                (:eval (let ((cs buffer-file-coding-system))
+                         (concat (upcase (symbol-name (or (coding-system-get cs :mime-charset)
+                                                          (coding-system-base cs))))
+                                 (pcase (coding-system-eol-type cs) (1 " CRLF") (2 " CR"))
+                                 " "))))
+              mode-line-modified    '(:eval (cond (buffer-read-only    (propertize "RO " 'face 'warning))
+                                                  ((buffer-modified-p) (propertize "* "  'face 'error)))))
 
 ;; Show the size of the selection in the mode line.
 (add-to-list 'mode-line-misc-info

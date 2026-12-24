@@ -24,6 +24,7 @@
       '((border-mode-line-active   unspecified)
         (border-mode-line-inactive unspecified)))
 (load-theme 'modus-vivendi :no-confirm)
+(set-face-attribute 'mode-line-buffer-id nil :foreground (modus-themes-get-color-value 'blue-warmer))
 
 (when (display-graphic-p)
   (tool-bar-mode   0)
