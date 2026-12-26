@@ -1,1 +1,12 @@
 .DS_Store
+
+# Written by Emacs when this repository is ~/.config/emacs.
+/auto-save-list/
+/backups/
+/custom.el
+/eln-cache/
+/elpa/
+/history
+/projects
+/transient/
+/tree-sitter/
