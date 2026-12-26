@@ -31,14 +31,12 @@
       select-enable-primary           t
       tty-select-active-regions       t
       xterm-extra-capabilities        '(setSelection getSelection)
-      xterm-tmux-extra-capabilities   '(setSelection getSelection)
-      xterm-screen-extra-capabilities '(setSelection getSelection)
       max-mini-window-height          3
       warning-minimum-level           :error
 
       ;; MODE LINE
       column-number-mode              t
-      mode-line-collapse-minor-modes  '(not flymake-mode multiple-cursors-mode defining-kbd-macro)
+      mode-line-collapse-minor-modes  '(not flymake-mode defining-kbd-macro)
       isearch-lazy-count              t
 
       ;; SCROLLING
@@ -93,18 +91,5 @@
                                (count-lines (region-beginning) (region-end))
                                (- (region-end) (region-beginning)))))
              t)
-
-;; WSL has no OSC 52 paste, read the Windows clipboard directly.
-(when (and (not (display-graphic-p))
-           (eq system-type 'gnu/linux)
-           (file-exists-p "/proc/version")
-           (string-match "Microsoft"
-                         (with-temp-buffer
-                           (insert-file-contents "/proc/version")
-                           (buffer-string))))
-  (setq interprogram-paste-function
-        (lambda ()
-          (shell-command-to-string
-           "powershell.exe -NoProfile -Command 'Get-Clipboard'"))))
 
 ;;; early-init.el ends here
