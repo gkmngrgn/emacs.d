@@ -46,6 +46,38 @@
                                     :filter ,(lambda (map)
                                                (if (sit-for 0.05) (kbd "M-{") map))))))
 
+;; COMMANDS
+(defun goedev-expand-region ()
+  "Grow the selection to the next enclosing symbol, syntax node or list.
+Press \\`w' to grow it again."
+  (interactive)
+  (let* ((beg (if (use-region-p) (region-beginning) (point)))
+         (end (if (use-region-p) (region-end) (point)))
+         (larger-p (lambda (b)
+                     (and b (<= (car b) beg) (>= (cdr b) end)
+                          (> (- (cdr b) (car b)) (- end beg)))))
+         (node (and (treesit-parser-list)
+                    (treesit-parent-until
+                     (treesit-node-on beg end)
+                     (lambda (n) (funcall larger-p (cons (treesit-node-start n) (treesit-node-end n))))
+                     t)))
+         (enclosing (list (bounds-of-thing-at-point 'symbol)
+                          (and node (cons (treesit-node-start node) (treesit-node-end node)))
+                          (ignore-errors
+                            (save-excursion
+                              (goto-char beg)
+                              (up-list -1 t t)
+                              (cons (point) (progn (forward-sexp) (point)))))))
+         (next (or (car (sort (seq-filter larger-p enclosing)
+                              :key (lambda (b) (- (cdr b) (car b)))))
+                   (seq-find larger-p (list (bounds-of-thing-at-point 'paragraph)
+                                            (cons (point-min) (point-max)))))))
+    (when next
+      (goto-char (car next))
+      (set-mark (cdr next))
+      (activate-mark))
+    (set-transient-map (define-keymap "w" #'goedev-expand-region))))
+
 ;; INTERNAL PACKAGES
 (use-package emacs
   :hook ((before-save . delete-trailing-whitespace)
@@ -53,6 +85,7 @@
          (prog-mode   . hs-minor-mode))
   :bind (("C-c SPC"   . comment-line)
          ("C-c o"     . maximize-window)
+         ("C-c w"     . goedev-expand-region)
          ("C-x O"     . previous-window-any-frame)
          ("C-x C-b"   . ibuffer)
          ("C-z"       . undo-only))
@@ -76,6 +109,9 @@
 
 (use-package savehist
   :init (savehist-mode))
+
+(use-package markdown-ts-mode
+  :mode "\\.md\\'")
 
 (use-package org
   :hook (org-mode . org-indent-mode))
@@ -104,29 +140,20 @@
          ("M-g I"   . consult-imenu-multi)
          ("M-s s"   . consult-line)
          ("M-s S"   . consult-line-multi)
-         ("M-s r"   . consult-ripgrep)
+         ("M-s r"   . consult-git-grep)
          ("M-y"     . consult-yank-pop))
-  :custom (consult-find-args "find . -not ( -wholename */.* -prune -o -name node_modules -prune )"))
-
-(use-package expand-region
-  :ensure t
-  :bind ("C-c w" . er/expand-region))
+  :custom (consult-find-args "find . -not ( -wholename */.* -prune -o -name node_modules -prune )")
+  ;; Search new files too, before they are added to git.
+  :config (setq consult-git-grep-args (concat consult-git-grep-args " --untracked")))
 
 (use-package magit
   :ensure t
   :hook (after-save . magit-after-save-refresh-status))
-
-(use-package markdown-mode
-  :ensure t)
 
 (use-package multiple-cursors
   :ensure t
   :bind (("C-c j" . mc/mark-next-like-this)
          ("C-c k" . mc/mark-previous-like-this)
          ("C-c n" . mc/mark-all-like-this)))
-
-(use-package corfu
-  :ensure t
-  :init (global-corfu-mode))
 
 ;;; init.el ends here

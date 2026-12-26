@@ -16,11 +16,8 @@ cmd.add_task {
   required_commands = { "npm" },
   command = function()
     cmd.brew_install({
-      "fd",
       "lua-language-server",
-      "multimarkdown",
       "pyenv",
-      "ripgrep",
       "rust-analyzer"
     })
     local npm_packages = {
