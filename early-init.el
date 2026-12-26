@@ -37,6 +37,9 @@
       ;; MODE LINE
       column-number-mode              t
       mode-line-collapse-minor-modes  '(not flymake-mode defining-kbd-macro)
+      mode-line-collapse-minor-modes-to ""
+      mode-line-modes-delimiters      '("" . "")
+      vc-display-status               'no-backend
       isearch-lazy-count              t
 
       ;; SCROLLING
@@ -66,6 +69,7 @@
               mode-line-end-spaces  ""
               mode-line-remote      '(:eval (when (file-remote-p default-directory) "@ "))
               mode-line-frame-identification ""
+              mode-line-buffer-identification (propertized-buffer-identification "%b")
               ;; Name the encoding (UTF-8), and the line ending only if it is not LF.
               mode-line-mule-info
               '((current-input-method ("" current-input-method-title " "))
@@ -77,18 +81,32 @@
               mode-line-modified    '(:eval (cond (buffer-read-only    (propertize "RO " 'face 'warning))
                                                   ((buffer-modified-p) (propertize "* "  'face 'error)))))
 
-;; Move the encoding to the right edge.
+;; Left: buffer, position, selection size, project.
+;; Right: misc info, encoding, major mode (no parens/minor modes), git branch.
 (setq-default mode-line-format
-              (append (seq-difference (default-value 'mode-line-format)
-                                      '(mode-line-mule-info mode-line-end-spaces))
-                      '(mode-line-format-right-align mode-line-mule-info mode-line-end-spaces)))
-
-;; Show the size of the selection in the mode line.
-(add-to-list 'mode-line-misc-info
-             '(:eval (when (use-region-p)
-                       (format " %dL %dC"
-                               (count-lines (region-beginning) (region-end))
-                               (- (region-end) (region-beginning)))))
-             t)
+              '("%e"
+                mode-line-front-space
+                mode-line-client
+                mode-line-modified
+                mode-line-remote
+                mode-line-window-dedicated
+                mode-line-buffer-identification
+                "  "
+                mode-line-position
+                (:eval (when (use-region-p)
+                         (format " %dL %dC"
+                                 (count-lines (region-beginning) (region-end))
+                                 (- (region-end) (region-beginning)))))
+                (project-mode-line project-mode-line-format)
+                mode-line-format-right-align
+                mode-line-misc-info
+                mode-line-mule-info
+                " "
+                mode-line-modes
+                (:eval (when vc-mode
+                         (let ((branch (string-trim (replace-regexp-in-string "\\` ?[-:!@?]" "" vc-mode))))
+                           (unless (string-empty-p branch)
+                             (concat " " (truncate-string-to-width branch 20 nil nil "…") " ")))))
+                mode-line-end-spaces))
 
 ;;; early-init.el ends here
