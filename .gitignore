@@ -1,7 +1,6 @@
 # This repository is also ~/.config/emacs, where Emacs writes private files:
 # ignore everything except our own files.
 /*
-!/.github/
 !/.gitignore
 !/LICENSE
 !/README.md
