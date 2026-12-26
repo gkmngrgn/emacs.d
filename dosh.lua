@@ -8,26 +8,3 @@ cmd.add_task {
     cmd.copy("*.el", config_dir)
   end
 }
-
-cmd.add_task {
-  name = "install",
-  description = "install system dependencies",
-  required_platforms = { "macos" },
-  required_commands = { "npm" },
-  command = function()
-    cmd.brew_install({
-      "lua-language-server",
-      "pyenv",
-      "rust-analyzer"
-    })
-    local npm_packages = {
-      "typescript",
-      "typescript-language-server",
-      "vscode-langservers-extracted",
-      "yaml-language-server"
-    }
-    for _, package in ipairs(npm_packages) do
-      cmd.run("npm i -g " .. package)
-    end
-  end
-}

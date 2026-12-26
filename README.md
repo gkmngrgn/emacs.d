@@ -20,8 +20,7 @@ HOME="%USERPROFILE%"
 I use [dosh](https://github.com/gkmngrgn/dosh-cli) to configure my Emacs with a one-line command:
 
 ```shell
-dosh setup   # replace config files.
-dosh install # install packages.
+dosh setup # replace config files.
 ```
 
 ## COPY & PASTE
