@@ -12,9 +12,6 @@
 ;;; Code:
 
 ;; INIT
-(require 'package)
-(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
-
 (add-hook 'emacs-startup-hook
           (lambda ()
             (setq gc-cons-threshold (* 2 1024 1024)))) ; 2mb
@@ -81,8 +78,8 @@ Press \\`w' to grow it again."
 ;; INTERNAL PACKAGES
 (use-package emacs
   :hook ((before-save . (lambda ()
-                          ;; Two trailing spaces are a line break in Markdown.
-                          (unless (derived-mode-p 'markdown-ts-mode)
+                          ;; Trailing spaces have a meaning in Markdown and patches.
+                          (when (derived-mode-p 'prog-mode)
                             (delete-trailing-whitespace))))
          (text-mode   . visual-line-mode)
          (prog-mode   . hs-minor-mode))

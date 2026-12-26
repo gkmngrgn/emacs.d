@@ -1,12 +1,11 @@
+# This repository is also ~/.config/emacs, where Emacs writes private files:
+# ignore everything except our own files.
+/*
+!/.github/
+!/.gitignore
+!/LICENSE
+!/README.md
+!/early-init.el
+!/init.el
+!/test/
 .DS_Store
-
-# Written by Emacs when this repository is ~/.config/emacs.
-/auto-save-list/
-/backups/
-/custom.el
-/eln-cache/
-/elpa/
-/history
-/projects
-/transient/
-/tree-sitter/
