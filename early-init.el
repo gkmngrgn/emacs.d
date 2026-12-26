@@ -54,7 +54,6 @@
       ;; BACKUP
       backup-directory-alist         `((".*" . ,(expand-file-name "backups/" user-emacs-directory)))
       auto-save-file-name-transforms `((".*" ,(expand-file-name "backups/" user-emacs-directory) t))
-      default-directory              "~/"
       create-lockfiles               nil
       custom-file                    (expand-file-name "custom.el" user-emacs-directory))
 

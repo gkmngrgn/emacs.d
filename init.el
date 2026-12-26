@@ -48,7 +48,7 @@
 
 ;; COMMANDS
 (defun goedev-expand-region ()
-  "Grow the selection to the next enclosing symbol, syntax node or list.
+  "Grow the selection to the next enclosing word, symbol, syntax node or list.
 Press \\`w' to grow it again."
   (interactive)
   (let* ((beg (if (use-region-p) (region-beginning) (point)))
@@ -61,7 +61,7 @@ Press \\`w' to grow it again."
                      (treesit-node-on beg end)
                      (lambda (n) (funcall larger-p (cons (treesit-node-start n) (treesit-node-end n))))
                      t)))
-         (enclosing (list (bounds-of-thing-at-point 'symbol)
+         (enclosing (list (bounds-of-thing-at-point (if (derived-mode-p 'text-mode) 'word 'symbol))
                           (and node (cons (treesit-node-start node) (treesit-node-end node)))
                           (ignore-errors
                             (save-excursion
@@ -80,7 +80,10 @@ Press \\`w' to grow it again."
 
 ;; INTERNAL PACKAGES
 (use-package emacs
-  :hook ((before-save . delete-trailing-whitespace)
+  :hook ((before-save . (lambda ()
+                          ;; Two trailing spaces are a line break in Markdown.
+                          (unless (derived-mode-p 'markdown-ts-mode)
+                            (delete-trailing-whitespace))))
          (text-mode   . visual-line-mode)
          (prog-mode   . hs-minor-mode))
   :bind (("C-c SPC"   . comment-line)
@@ -97,10 +100,7 @@ Press \\`w' to grow it again."
   :bind (("C-c l l" . eglot)
          ("C-c l a" . eglot-code-actions)
          ("C-c l r" . eglot-rename)
-         ("C-c l f" . eglot-format))
-  :config
-  (add-to-list 'eglot-server-programs
-               `((python-mode python-ts-mode) . ("pyright-langserver" "--stdio"))))
+         ("C-c l f" . eglot-format)))
 
 ;; The global limit of 3 lines would hide most of the candidates.
 (use-package icomplete
@@ -148,6 +148,11 @@ Press \\`w' to grow it again."
 
 (use-package magit
   :ensure t
-  :hook (after-save . magit-after-save-refresh-status))
+  :defer t
+  ;; Not :hook, which would load magit on the first save.
+  :config (add-hook 'after-save-hook #'magit-after-save-refresh-status))
+
+;; Settings saved by M-x customize.
+(load custom-file t)
 
 ;;; init.el ends here
