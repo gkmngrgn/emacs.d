@@ -142,7 +142,30 @@ Press \\`w' to grow it again."
 
 (use-package which-func
   :custom (which-func-display 'header)
-  :config (which-function-mode))
+  :preface
+  (defun goedev-which-func ()
+    "Return a nested breadcrumb at point for Org and tree-sitter modes."
+    (let ((parts
+           (cond
+            ((derived-mode-p 'org-mode)
+             (ignore-errors (org-get-outline-path t)))
+            ((treesit-parser-list)
+             (let ((node (treesit-node-at (point) (when (treesit-parser-list nil 'markdown) 'markdown)))
+                   acc)
+               (while node
+                 (when-let* ((name (or (treesit-defun-name node)
+                                       (and (equal (treesit-node-type node) "section")
+                                            (when-let* ((h (treesit-node-child node 0))
+                                                        (c (treesit-node-child-by-field-name h "heading_content")))
+                                              (string-trim (treesit-node-text c t)))))))
+                   (unless (string-empty-p name)
+                     (push name acc)))
+                 (setq node (treesit-node-parent node)))
+               acc)))))
+      (when parts (string-join parts " > "))))
+  :config
+  (add-hook 'which-func-functions #'goedev-which-func)
+  (which-function-mode))
 
 (use-package which-key
   :config (which-key-mode))
