@@ -51,7 +51,7 @@
 
 ;; COMMANDS
 (defun goedev-expand-region ()
-  "Grow the selection to the next enclosing word, symbol, syntax node or list.
+  "Grow the selection to the next enclosing word, symbol, string, pair or syntax node.
 Press \\`w' to grow it again."
   (interactive)
   (let* ((beg (if (use-region-p) (region-beginning) (point)))
@@ -64,13 +64,29 @@ Press \\`w' to grow it again."
                      (treesit-node-on beg end)
                      (lambda (n) (funcall larger-p (cons (treesit-node-start n) (treesit-node-end n))))
                      t)))
-         (enclosing (list (bounds-of-thing-at-point (if (derived-mode-p 'text-mode) 'word 'symbol))
-                          (and node (cons (treesit-node-start node) (treesit-node-end node)))
-                          (ignore-errors
-                            (save-excursion
-                              (goto-char beg)
-                              (up-list -1 t t)
-                              (cons (point) (progn (forward-sexp) (point)))))))
+         (pair (ignore-errors
+                 (save-excursion
+                   (goto-char beg)
+                   (let (p-beg p-end)
+                     (while (progn (up-list -1 t t)
+                                   (setq p-beg (point)
+                                         p-end (save-excursion (forward-sexp) (point)))
+                                   (< p-end end)))
+                     (let ((inner (cons (1+ p-beg) (1- p-end))))
+                       (when (eq (syntax-class (syntax-after p-beg)) 15)
+                         (let ((q (char-to-string (char-after p-beg))))
+                           (goto-char p-beg)
+                           (skip-chars-backward q)
+                           (setq p-beg (point))
+                           (goto-char p-end)
+                           (skip-chars-forward q)
+                           (setq p-end (point))))
+                       (list inner (cons p-beg p-end)))))))
+         (enclosing (append (list (bounds-of-thing-at-point 'word)
+                                  (bounds-of-thing-at-point 'symbol)
+                                  (bounds-of-thing-at-point 'sexp)
+                                  (and node (cons (treesit-node-start node) (treesit-node-end node))))
+                            pair))
          (next (or (car (sort (seq-filter larger-p enclosing)
                               :key (lambda (b) (- (cdr b) (car b)))))
                    (seq-find larger-p (list (bounds-of-thing-at-point 'paragraph)
