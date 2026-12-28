@@ -175,6 +175,11 @@ Press \\`w' to grow it again."
   :config (which-key-mode))
 
 ;; EXTERNAL PACKAGES
+(require 'package)
+;; The low priority keeps the other packages on GNU ELPA.
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+(add-to-list 'package-archive-priorities '("melpa" . -1))
+
 (use-package consult
   :ensure t
   :bind (("C-x b"   . consult-buffer)
@@ -197,6 +202,30 @@ Press \\`w' to grow it again."
   :defer t
   ;; Not :hook, which would load magit on the first save.
   :config (add-hook 'after-save-hook #'magit-after-save-refresh-status))
+
+;; Remote files: /rpc:host:/path
+(use-package tramp-rpc
+  :ensure t
+  :after tramp
+  ;; Windows OpenSSH cannot share connections.
+  :custom (tramp-rpc-use-controlmaster (not (eq system-type 'windows-nt))))
+
+;; Coding agents run in Herdr Core (hc), so they survive an Emacs restart.
+(use-package ghostel
+  :ensure t
+  :defer t
+  ;; Paste an image from the clipboard.
+  :bind (:map ghostel-mode-map ("C-c C-v" . yank-media)))
+
+(use-package herdrel
+  :vc (:url "https://github.com/ChyuWei/herdrel.git" :rev "v0.2.2")
+  :custom
+  ;; Let only these agents write to the clipboard.
+  (herdrel-vt-osc52-agents '("claude-code" "antigravity"))
+  ;; The default columns and the session title.
+  (herdrel-agents-columns
+   '(pin program group name (title 10 50) cwd-name address status-duration status))
+  :bind-keymap ("C-c h" . herdrel-command-map))
 
 ;; Settings saved by M-x customize.
 (load custom-file t)
