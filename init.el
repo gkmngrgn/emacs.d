@@ -32,8 +32,12 @@
 (when (display-graphic-p)
   (tool-bar-mode   0)
   (scroll-bar-mode 0)
-  (set-face-attribute 'default     nil :family "JetBrains Mono" :height 150)
-  (set-face-attribute 'fixed-pitch nil :family "JetBrains Mono" :height 150))
+  (set-face-attribute 'default     nil :family "JetBrains Mono" :height 110)
+  (set-face-attribute 'fixed-pitch nil :family "JetBrains Mono" :height 110)
+  ;; Emacs on Windows finds no font for symbols such as ⏵ by itself.
+  (when (eq system-type 'windows-nt)
+    (set-fontset-font t 'symbol "Segoe UI Symbol" nil 'append)
+    (set-fontset-font t 'emoji  "Segoe UI Emoji")))
 
 ;; KEY TRANSLATIONS
 ;; M-[ and M-] act as M-{ and M-}, so major modes keep their own paragraph commands.
